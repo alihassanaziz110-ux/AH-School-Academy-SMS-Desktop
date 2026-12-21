@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: check if user is signed in via Firebase Auth
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Read user's role from /users/{uid}
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && userRole() == 'SUPER_ADMIN';
+    }
+
+    function isAdminOrClerk() {
+      return isSignedIn() && (userRole() == 'SUPER_ADMIN' || userRole() == 'ADMIN_CLERK');
+    }
+
+    function isStaff() {
+      return isSignedIn() && userRole() in ['SUPER_ADMIN', 'ADMIN_CLERK', 'TEACHER', 'ACCOUNTANT'];
+    }
+
+    // User profile & role mapping
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && (request.auth.uid == userId || isAdminOrClerk());
+      allow delete: if isSuperAdmin();
+    }
+
+    // Students, Classes, Staff, Timetable, Campus About
+    match /classes/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrClerk();
+    }
+    match /students/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrClerk();
+    }
+    match /staff/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+    match /timetable/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+    match /campus_about_leadership/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isAdminOrClerk();
+    }
+
+    // Financial Collections (Vouchers, Payments, Expenses, Payroll)
+    match /fee_vouchers/{docId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && userRole() in ['SUPER_ADMIN', 'ADMIN_CLERK', 'ACCOUNTANT'];
+      allow delete: if isSuperAdmin();
+    }
+    match /fee_payments/{docId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && userRole() in ['SUPER_ADMIN', 'ADMIN_CLERK', 'ACCOUNTANT'];
+      allow delete: if isSuperAdmin();
+    }
+    match /expenses/{docId} {
+      allow read: if isStaff();
+      allow create, update: if isSignedIn() && userRole() in ['SUPER_ADMIN', 'ACCOUNTANT', 'ADMIN_CLERK'];
+      allow delete: if isSuperAdmin();
+    }
+    match /payroll_records/{docId} {
+      allow read: if isStaff();
+      allow create, update: if isSignedIn() && userRole() in ['SUPER_ADMIN', 'ACCOUNTANT'];
+      allow delete: if isSuperAdmin();
+    }
+
+    // Academics, Attendance, Notices, Events
+    match /attendance_records/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+    match /homework/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+    match /exam_marks/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+    match /notifications/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+    match /events/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+  }
+}

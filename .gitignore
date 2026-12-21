@@ -1,0 +1,58 @@
+﻿# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-exe/
+build/
+out/
+release/
+
+# Environment / local
+.env
+.env.local
+.env.production
+*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.sw?
+
+# Installers / binaries / large generated assets
+*.exe
+*.apk
+*.aab
+
+# Local DB/runtime
+*.sqlite
+*.db
+*.db-journal
+
+# Android local
+**/android/local.properties
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/android/capacitor-cordova-android-plugins/build/
+
+# Local/generated images
+Gemini_Generated_Image_*.jpeg
+
+
+# Desktop build outputs
+desktop-shell/dist-installer/
+desktop-shell/dist/
+
+# Local runtime data
+backend-api/data/*.json
+
